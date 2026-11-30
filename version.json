@@ -1,0 +1,14 @@
+{
+  "windows": {
+    "latestVersion": "1.0.0",
+    "downloadUrl": "https://github.com/SportyDev/gymdesk-releases/releases/download/v1.0.0/GymDesk-Setup-1.0.0.exe",
+    "releaseNotes": "Versión inicial de GymDesk.",
+    "mandatory": false
+  },
+  "android": {
+    "latestVersion": "1.0.0",
+    "downloadUrl": "https://github.com/SportyDev/gymdesk-releases/releases/download/v1.0.0/GymDesk-1.0.0.apk",
+    "releaseNotes": "Versión inicial móvil.",
+    "mandatory": false
+  }
+}
