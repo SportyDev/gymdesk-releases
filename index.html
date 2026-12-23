@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Descargar GymDesk | Software para Gimnasios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(17, 25, 40, 0.72);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(56, 189, 248, 0.45);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Fondo animado con luces suaves */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.35;
+      animation: float 12s ease-in-out infinite alternate;
+    }
+    .blob-1 {
+      width: 420px; height: 420px;
+      background: var(--accent-2);
+      top: -100px; left: -100px;
+    }
+    .blob-2 {
+      width: 380px; height: 380px;
+      background: var(--accent);
+      bottom: -100px; right: -80px;
+      animation-delay: -5s;
+    }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 30px) scale(1.12); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); }
+      70% { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+
+    .container {
+      max-width: 880px;
+      width: 100%;
+      text-align: center;
+    }
+
+    /* Badge de versión */
+    .version-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--accent);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      animation: fadeUp 0.6s ease both;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+      animation: fadeUp 0.6s ease 0.1s both;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 600px;
+      margin: 0 auto 40px;
+      line-height: 1.6;
+      animation: fadeUp 0.6s ease 0.2s both;
+    }
+
+    /* Tarjetas de descarga */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-bottom: 36px;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 26px;
+      text-align: left;
+      position: relative;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      animation: fadeUp 0.7s ease 0.3s both;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: var(--border-glow);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+    }
+
+    .card.recommended {
+      border-color: rgba(56, 189, 248, 0.5);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.08) 0%, var(--card) 100%);
+    }
+
+    .rec-tag {
+      display: none;
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .card.recommended .rec-tag { display: inline-block; }
+
+    .icon-box {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .icon-box svg { width: 28px; height: 28px; fill: var(--text); }
+
+    .card h2 { font-size: 1.4rem; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.94rem; line-height: 1.5; margin-bottom: 24px; }
+
+    .meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+      display: flex;
+      gap: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.98rem;
+      text-decoration: none;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+    .btn:hover { transform: scale(1.02); opacity: 0.95; }
+    .card.recommended .btn { animation: pulseRing 2.5s infinite; }
+
+    .btn.secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+    }
+    .btn.secondary:hover { background: rgba(255, 255, 255, 0.14); }
+
+    /* Beneficios */
+    .features {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px 28px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      animation: fadeUp 0.8s ease 0.45s both;
+    }
+    .features span { display: flex; align-items: center; gap: 8px; }
+    .check { color: var(--success); font-weight: bold; }
+
+    /* Notificación de descarga automática */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: 14px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 100;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    footer {
+      margin-top: 48px;
+      color: #64748b;
+      font-size: 0.82rem;
+      animation: fadeUp 0.8s ease 0.55s both;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <main class="container">
+    <div class="version-badge">
+      <span class="dot"></span>
+      <span id="version-text">Cargando última versión...</span>
+    </div>
+
+    <h1>Descarga GymDesk</h1>
+    <p class="subtitle">
+      Control total de tu gimnasio: administra socios, vencimientos, asistencias y ventas desde un solo lugar. Funciona incluso sin internet.
+    </p>
+
+    <div class="grid">
+      <!-- Tarjeta Windows -->
+      <div class="card" id="card-windows">
+        <span class="rec-tag">Para tu equipo</span>
+        <div>
+          <div class="icon-box">
+            <svg viewBox="0 0 24 24"><path d="M3 5.55L10.35 4.5v7.1H3V5.55zm0 12.9l7.35 1.05v-7.1H3v6.05zm8.25 1.18L21 21v-8.6h-9.75v7.23zm0-15.26V11.6H21V3l-9.75 1.37z"/></svg>
+          </div>
+          <h2>GymDesk para Windows</h2>
+          <p>Ideal para la computadora de recepción. Instalación rápida y operación 100% offline.</p>
+        </div>
+        <div>
+          <div class="meta">
+            <span id="win-file">Instalador Windows</span>
+            <span id="win-size"></span>
+          </div>
+          <a id="btn-windows" class="btn" href="https://github.com/SportyDev/gymdesk-releases/releases/latest">
+            Descargar para Windows
+          </a>
+        </div>
+      </div>
+
+      <!-- Tarjeta Android -->
+      <div class="card" id="card-android">
+        <span class="rec-tag">Para tu dispositivo</span>
+        <div>
+          <div class="icon-box">
+            <svg viewBox="0 0 24 24"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.46 11.46 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+          </div>
+          <h2>GymDesk para Android</h2>
+          <p>Lleva el control en tu teléfono o tablet Android con instalación directa vía APK.</p>
+        </div>
+        <div>
+          <div class="meta">
+            <span id="and-file">Paquete APK</span>
+            <span id="and-size"></span>
+          </div>
+          <a id="btn-android" class="btn secondary" href="https://github.com/SportyDev/gymdesk-releases/releases/latest">
+            Descargar APK
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="features">
+      <span><b class="check">✓</b> Descarga directa y segura (HTTPS)</span>
+      <span><b class="check">✓</b> Funciona sin conexión a internet</span>
+      <span><b class="check">✓</b> Siempre la versión más reciente</span>
+    </div>
+
+    <footer>
+      © <span id="year"></span> GymDesk · Desarrollado por SportyDev
+    </footer>
+  </main>
+
+  <div class="toast" id="toast">
+    <span>🚀</span>
+    <span id="toast-msg">Iniciando descarga automática...</span>
+  </div>
+
+  <script>
+    const REPO = 'SportyDev/gymdesk-releases';
+
+    // Cambia a "true" si quieres que SIEMPRE inicie la descarga automática al abrir la página.
+    // En "false", solo se descarga automático si agregas ?auto=1 a tu URL.
+    const DESCARGA_AUTOMATICA = true;
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Detectar sistema operativo
+    const ua = navigator.userAgent.toLowerCase();
+    const isAndroid = ua.includes('android');
+    const isWindows = ua.includes('windows');
+
+    const winCard = document.getElementById('card-windows');
+    const andCard = document.getElementById('card-android');
+    const btnWin = document.getElementById('btn-windows');
+    const btnAnd = document.getElementById('btn-android');
+
+    if (isAndroid) {
+      andCard.classList.add('recommended');
+      btnAnd.classList.remove('secondary');
+      btnWin.classList.add('secondary');
+    } else {
+      winCard.classList.add('recommended');
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 5000);
+    }
+
+    function triggerDownload(url, label) {
+      showToast(`Iniciando descarga de ${label}...`);
+      setTimeout(() => {
+        window.location.href = url;
+      }, 1200);
+    }
+
+    // Consultar la última versión automáticamente desde GitHub
+    async function loadLatestRelease() {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
+        if (!res.ok) throw new Error('Error API');
+        const data = await res.json();
+
+        document.getElementById('version-text').textContent = `Última versión: ${data.tag_name}`;
+
+        const assets = data.assets || [];
+        const winAsset = assets.find(a => /\.(exe|msi)$/i.test(a.name)) || assets.find(a => /win.*\.zip$/i.test(a.name));
+        const andAsset = assets.find(a => /\.apk$/i.test(a.name));
+
+        if (winAsset) {
+          btnWin.href = winAsset.browser_download_url;
+          document.getElementById('win-file').textContent = winAsset.name;
+          document.getElementById('win-size').textContent = formatBytes(winAsset.size);
+        }
+
+        if (andAsset) {
+          btnAnd.href = andAsset.browser_download_url;
+          document.getElementById('and-file').textContent = andAsset.name;
+          document.getElementById('and-size').textContent = formatBytes(andAsset.size);
+        }
+
+        // Disparar descarga automática según el dispositivo
+        const params = new URLSearchParams(window.location.search);
+        const shouldAuto = DESCARGA_AUTOMATICA || params.get('auto') === '1';
+
+        if (shouldAuto) {
+          if (isAndroid && andAsset) {
+            triggerDownload(andAsset.browser_download_url, 'GymDesk Android');
+          } else if (isWindows && winAsset) {
+            triggerDownload(winAsset.browser_download_url, 'GymDesk Windows');
+          }
+        }
+      } catch (e) {
+        document.getElementById('version-text').textContent = 'Última versión disponible';
+      }
+    }
+
+    loadLatestRelease();
+  </script>
+</body>
+</html>
