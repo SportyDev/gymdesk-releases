@@ -1,983 +1,109 @@
 <!DOCTYPE html>
 <html lang="es" data-theme="carbon">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GymDesk — Control total de tu gimnasio, en tiempo real</title>
-  <meta name="description" content="Sistema de gestión para gimnasios: recepción biométrica, punto de venta, directorio de socios, analítica y sincronización en la nube para Windows y Android." />
+  <meta name="description"
+    content="Sistema de gestión para gimnasios: recepción biométrica, punto de venta, directorio de socios, analítica y sincronización en la nube para Windows y Android." />
 
-  <!-- Fuentes reales de GymDesk -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
-
-  <style>
-    /* =========================================
-       PALETAS EXACTAS DE GYMDESK
-    ========================================= */
-    :root,
-    [data-theme="carbon"] {
-      --canvas: #090B10;
-      --surface: #101521;
-      --glass: rgba(16, 21, 34, 0.76);
-      --glass-strong: rgba(13, 17, 28, 0.90);
-      --border-top: rgba(255, 255, 255, 0.24);
-      --border-bottom: rgba(255, 255, 255, 0.08);
-      --outline: #283449;
-      --text: #F1F5F9;
-      --muted: #94A3B8;
-      --primary: #FFFFFF;
-      --on-primary: #070A12;
-      --secondary: #CBD5E1;
-      --orb-1: rgba(226, 232, 240, 0.24);
-      --orb-2: rgba(148, 163, 184, 0.28);
-      --orb-3: rgba(255, 255, 255, 0.14);
-      --glow-rgb: 255, 255, 255;
-      --success: #10B981;
-      --danger: #EF4444;
-    }
-
-    [data-theme="emerald"] {
-      --canvas: #060911;
-      --border-top: rgba(0, 255, 135, 0.28);
-      --primary: #00FF87;
-      --on-primary: #070A12;
-      --secondary: #00E5FF;
-      --orb-1: rgba(0, 255, 135, 0.34);
-      --orb-2: rgba(0, 229, 255, 0.28);
-      --orb-3: rgba(0, 255, 135, 0.16);
-      --glow-rgb: 0, 255, 135;
-    }
-
-    [data-theme="amber"] {
-      --canvas: #060911;
-      --border-top: rgba(255, 234, 0, 0.28);
-      --primary: #FFEA00;
-      --on-primary: #070A12;
-      --secondary: #FDE047;
-      --orb-1: rgba(255, 234, 0, 0.30);
-      --orb-2: rgba(253, 224, 71, 0.24);
-      --orb-3: rgba(255, 234, 0, 0.14);
-      --glow-rgb: 255, 234, 0;
-    }
-
-    [data-theme="ocean"] {
-      --canvas: #060911;
-      --border-top: rgba(0, 212, 255, 0.28);
-      --primary: #00D4FF;
-      --on-primary: #070A12;
-      --secondary: #2563EB;
-      --orb-1: rgba(0, 212, 255, 0.34);
-      --orb-2: rgba(37, 99, 235, 0.34);
-      --orb-3: rgba(0, 212, 255, 0.16);
-      --glow-rgb: 0, 212, 255;
-    }
-
-    [data-theme="violet"] {
-      --canvas: #060911;
-      --border-top: rgba(168, 85, 247, 0.30);
-      --primary: #A855F7;
-      --on-primary: #FFFFFF;
-      --secondary: #EC4899;
-      --orb-1: rgba(168, 85, 247, 0.36);
-      --orb-2: rgba(236, 72, 153, 0.30);
-      --orb-3: rgba(168, 85, 247, 0.18);
-      --glow-rgb: 168, 85, 247;
-    }
-
-    [data-theme="crimson"] {
-      --canvas: #060911;
-      --border-top: rgba(255, 46, 77, 0.30);
-      --primary: #FF2E4D;
-      --on-primary: #FFFFFF;
-      --secondary: #FF6B35;
-      --orb-1: rgba(255, 46, 77, 0.36);
-      --orb-2: rgba(255, 107, 53, 0.28);
-      --orb-3: rgba(255, 46, 77, 0.16);
-      --glow-rgb: 255, 46, 77;
-    }
-
-    /* =========================================
-       BASE & FONDO ATMOSFÉRICO
-    ========================================= */
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--canvas);
-      color: var(--text);
-      line-height: 1.6;
-      overflow-x: hidden;
-      transition: background-color 0.45s ease;
-    }
-
-    .font-display { font-family: 'Manrope', sans-serif; }
-    .font-mono { font-family: 'JetBrains Mono', monospace; }
-
-    /* Orbes y rayos de luz */
-    .ambient-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(120px);
-      transition: background 0.6s ease;
-      animation: drift 16s ease-in-out infinite alternate;
-    }
-    .orb-1 { width: 520px; height: 520px; top: -160px; left: -120px; background: var(--orb-1); }
-    .orb-2 { width: 460px; height: 460px; top: 18%; right: -140px; background: var(--orb-2); animation-delay: -6s; }
-    .orb-3 { width: 420px; height: 420px; bottom: -140px; left: 25%; background: var(--orb-3); animation-delay: -11s; }
-
-    .god-rays {
-      position: absolute;
-      inset: -10% -10% auto -10%;
-      height: 75vh;
-      background:
-        conic-gradient(from 195deg at 50% -10%, transparent 0deg, rgba(var(--glow-rgb), 0.09) 18deg, transparent 36deg, rgba(var(--glow-rgb), 0.06) 52deg, transparent 74deg);
-      filter: blur(28px);
-      opacity: 0.75;
-      transition: background 0.5s ease;
-    }
-
-    #particles-canvas {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      opacity: 0.55;
-    }
-
-    @keyframes drift {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(45px, 35px) scale(1.1); }
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(22px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* =========================================
-       LIQUID GLASS & FLASHLIGHT BORDERS
-    ========================================= */
-    .glass-card {
-      position: relative;
-      background: var(--glass);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border-bottom);
-      border-top-color: var(--border-top);
-      border-radius: 22px;
-      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-      overflow: hidden;
-    }
-
-    .glass-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      padding: 1px;
-      background: radial-gradient(
-        420px circle at var(--mx, 50%) var(--my, 0%),
-        rgba(var(--glow-rgb), 0.45),
-        transparent 60%
-      );
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      pointer-events: none;
-    }
-
-    .glass-card:hover::before { opacity: 1; }
-    .glass-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.75);
-    }
-
-    /* =========================================
-       LAYOUT GENERAL
-    ========================================= */
-    .container {
-      width: 100%;
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    /* =========================================
-       NAVBAR FLOTANTE
-    ========================================= */
-    header {
-      position: fixed;
-      top: 16px;
-      inset-x: 0;
-      z-index: 50;
-      padding: 0 16px;
-      pointer-events: none;
-    }
-
-    .nav-shell {
-      pointer-events: auto;
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 10px 16px 10px 18px;
-      border-radius: 999px;
-      background: var(--glass-strong);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border-bottom);
-      border-top-color: var(--border-top);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--text);
-      font-family: 'Manrope', sans-serif;
-      font-weight: 800;
-      font-size: 1.05rem;
-      letter-spacing: -0.02em;
-    }
-
-    .brand img, .brand svg {
-      width: 28px;
-      height: 28px;
-      object-fit: contain;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 26px;
-    }
-
-    .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 500;
-      transition: color 0.2s;
-    }
-    .nav-links a:hover { color: var(--text); }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    /* Selector de temas en vivo */
-    .theme-switcher {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-bottom);
-    }
-
-    .theme-dot {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      position: relative;
-    }
-    .theme-dot:hover { transform: scale(1.18); }
-    .theme-dot.active {
-      border-color: #FFFFFF;
-      transform: scale(1.18);
-      box-shadow: 0 0 12px currentColor;
-    }
-
-    /* Botones */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      padding: 12px 22px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.94rem;
-      text-decoration: none;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: transform 0.2s ease, opacity 0.2s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-    .btn:hover { transform: translateY(-1px); }
-
-    .btn-primary {
-      background: var(--primary);
-      color: var(--on-primary);
-      box-shadow: 0 8px 24px -8px rgba(var(--glow-rgb), 0.55);
-    }
-    .btn-primary:hover { opacity: 0.92; }
-
-    .btn-glass {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
-      border-color: var(--border-top);
-      backdrop-filter: blur(12px);
-    }
-    .btn-glass:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: var(--primary);
-    }
-
-    .btn-sm { padding: 8px 16px; font-size: 0.85rem; }
-
-    .menu-toggle {
-      display: none;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border-bottom);
-      color: var(--text);
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .mobile-drawer {
-      display: none;
-      pointer-events: auto;
-      max-width: 1020px;
-      margin: 10px auto 0;
-      padding: 16px;
-      border-radius: 20px;
-      background: var(--glass-strong);
-      backdrop-filter: blur(20px);
-      border: 1px solid var(--border-bottom);
-      border-top-color: var(--border-top);
-      flex-direction: column;
-      gap: 12px;
-    }
-    .mobile-drawer.open { display: flex; }
-    .mobile-drawer a {
-      color: var(--text);
-      text-decoration: none;
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-weight: 500;
-    }
-    .mobile-drawer a:hover { background: rgba(255, 255, 255, 0.06); }
-
-    /* =========================================
-       HERO SECTION
-    ========================================= */
-    .hero {
-      padding: 136px 0 84px;
-      text-align: center;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 7px 16px;
-      border-radius: 999px;
-      background: var(--glass);
-      border: 1px solid var(--border-bottom);
-      border-top-color: var(--border-top);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--secondary);
-      margin-bottom: 22px;
-      animation: fadeUp 0.6s ease both;
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 10px var(--success);
-    }
-
-    .hero h1 {
-      font-family: 'Manrope', sans-serif;
-      font-size: clamp(2.25rem, 5.5vw, 4.1rem);
-      font-weight: 800;
-      line-height: 1.07;
-      letter-spacing: -0.035em;
-      max-width: 820px;
-      margin: 0 auto 18px;
-      background: linear-gradient(180deg, #FFFFFF 35%, #94A3B8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: fadeUp 0.65s ease 0.08s both;
-    }
-
-    .hero-sub {
-      color: var(--muted);
-      font-size: clamp(1rem, 1.8vw, 1.14rem);
-      max-width: 640px;
-      margin: 0 auto 30px;
-      animation: fadeUp 0.65s ease 0.16s both;
-    }
-
-    .hero-ctas {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-      margin-bottom: 24px;
-      animation: fadeUp 0.65s ease 0.22s both;
-    }
-
-    /* Barra destacada de temas debajo de los botones */
-    .theme-bar {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: var(--glass);
-      border: 1px solid var(--border-bottom);
-      margin-bottom: 48px;
-      animation: fadeUp 0.65s ease 0.28s both;
-    }
-    .theme-bar-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-    }
-
-    /* =========================================
-       VISOR INTERACTIVO DE LA APLICACIÓN
-    ========================================= */
-    .showcase-wrap {
-      position: relative;
-      max-width: 980px;
-      margin: 0 auto;
-      animation: fadeUp 0.75s ease 0.34s both;
-    }
-
-    .showcase-tabs {
-      display: inline-flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-      padding: 6px;
-      border-radius: 16px;
-      background: var(--glass-strong);
-      border: 1px solid var(--border-bottom);
-      margin-bottom: 18px;
-    }
-
-    .tab-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 8px 16px;
-      border-radius: 11px;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s;
-    }
-    .tab-btn:hover { color: var(--text); }
-    .tab-btn.active {
-      background: var(--primary);
-      color: var(--on-primary);
-    }
-
-    .window-frame {
-      padding: 10px;
-      border-radius: 24px;
-      background: var(--glass);
-      border: 1px solid var(--border-bottom);
-      border-top-color: var(--border-top);
-      box-shadow: 0 34px 80px -24px rgba(0, 0, 0, 0.85);
-    }
-
-    .window-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 12px 12px;
-    }
-
-    .window-dots {
-      display: flex;
-      gap: 7px;
-    }
-    .window-dots span {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.16);
-    }
-
-    .window-title {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .screen-stage {
-      position: relative;
-      border-radius: 15px;
-      overflow: hidden;
-      background: #0B0F17;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      aspect-ratio: 16 / 9;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .screen-stage img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: opacity 0.28s ease;
-    }
-
-    .screen-fallback {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 28px;
-      text-align: center;
-      color: var(--muted);
-    }
-    .screen-fallback code {
-      font-family: 'JetBrains Mono', monospace;
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--primary);
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-    }
-
-    /* Tarjetas flotantes sobre el visor (Desktop) */
-    .float-pill {
-      position: absolute;
-      z-index: 5;
-      padding: 12px 16px;
-      border-radius: 16px;
-      background: var(--glass-strong);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--border-bottom);
-      border-top-color: var(--border-top);
-      text-align: left;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
-      pointer-events: none;
-    }
-    .float-left { bottom: 26px; left: -24px; }
-    .float-right { top: 82px; right: -24px; }
-    .float-kicker {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-    .float-value {
-      font-family: 'Manrope', sans-serif;
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: var(--text);
-      margin-top: 2px;
-    }
-    .float-sub {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      color: var(--success);
-    }
-
-    /* =========================================
-       BENTO GRID DE FUNCIONALIDADES
-    ========================================= */
-    .section {
-      padding: 88px 0;
-    }
-
-    .section-head {
-      margin-bottom: 42px;
-      max-width: 660px;
-    }
-    .section-head.center {
-      margin: 0 auto 44px;
-      text-align: center;
-    }
-
-    .kicker {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--primary);
-      margin-bottom: 10px;
-      display: inline-block;
-    }
-
-    .section h2 {
-      font-family: 'Manrope', sans-serif;
-      font-size: clamp(1.75rem, 3.6vw, 2.55rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      margin-bottom: 12px;
-    }
-
-    .section-desc {
-      color: var(--muted);
-      font-size: 1rem;
-    }
-
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 20px;
-    }
-
-    .bento-card {
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .span-7 { grid-column: span 7; }
-    .span-5 { grid-column: span 5; }
-    .span-6 { grid-column: span 6; }
-    .span-12 { grid-column: span 12; }
-
-    .bento-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
-      background: rgba(var(--glow-rgb), 0.12);
-      border: 1px solid rgba(var(--glow-rgb), 0.28);
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 14px;
-    }
-
-    .bento-card h3 {
-      font-family: 'Manrope', sans-serif;
-      font-size: 1.3rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .bento-card p {
-      color: var(--muted);
-      font-size: 0.94rem;
-    }
-
-    .mini-panel {
-      background: rgba(6, 9, 17, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .mini-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.86rem;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
-    .mini-row:last-child { border-bottom: none; padding-bottom: 0; }
-
-    .pill-ok {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.16);
-      color: #34D399;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-    }
-    .pill-warn {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(239, 68, 68, 0.16);
-      color: #F87171;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-    }
-
-    .cloud-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-    }
-
-    .cloud-node {
-      background: rgba(6, 9, 17, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .cloud-node strong { font-family: 'Manrope', sans-serif; font-size: 0.98rem; }
-    .cloud-node span {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      color: var(--primary);
-    }
-
-    /* =========================================
-       SECCIÓN DE DESCARGAS
-    ========================================= */
-    .downloads-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 24px;
-      max-width: 900px;
-      margin: 0 auto;
-    }
-
-    .dl-card {
-      padding: 32px 28px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 24px;
-    }
-
-    .dl-card.recommended {
-      border-color: rgba(var(--glow-rgb), 0.45);
-      box-shadow: 0 0 0 1px rgba(var(--glow-rgb), 0.22);
-    }
-
-    .dl-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .dl-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(var(--glow-rgb), 0.14);
-      color: var(--primary);
-      border: 1px solid rgba(var(--glow-rgb), 0.28);
-      text-transform: uppercase;
-    }
-
-    .dl-meta {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin: 8px 0 12px;
-    }
-
-    /* =========================================
-       FOOTER & TOAST
-    ========================================= */
-    footer {
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 36px 0 48px;
-      margin-top: 40px;
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(120px);
-      background: var(--glass-strong);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--primary);
-      color: var(--text);
-      padding: 14px 22px;
-      border-radius: 14px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
-      font-size: 0.9rem;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      opacity: 0;
-      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      z-index: 100;
-    }
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-    }
-
-    /* =========================================
-       RESPONSIVE (MÓVIL Y TABLET)
-    ========================================= */
-    @media (max-width: 960px) {
-      .float-pill { display: none; }
-      .span-7, .span-5, .span-6 { grid-column: span 12; }
-      .downloads-grid { grid-template-columns: 1fr; }
-      .cloud-strip { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 768px) {
-      .nav-links, .nav-desktop-cta, .nav-theme { display: none; }
-      .menu-toggle { display: inline-flex; }
-      .hero { padding: 112px 0 60px; }
-      .hero-ctas .btn { width: 100%; }
-      .section { padding: 60px 0; }
-      .bento-card, .dl-card { padding: 22px; }
-      .footer-inner { flex-direction: column; text-align: center; }
-    }
-  </style>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/themes.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/sections.css" />
 </head>
+
 <body>
 
-  <!-- Fondo atmosférico -->
+  <!-- Fondo atmosférico dinámico -->
   <div class="ambient-bg" aria-hidden="true">
     <div class="god-rays"></div>
+    <div class="smoke-layer"></div>
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
   </div>
   <canvas id="particles-canvas" aria-hidden="true"></canvas>
 
-  <!-- Navbar flotante -->
-  <header>
-    <nav class="nav-shell" aria-label="Navegación principal">
+  <!-- Navbar flotante con píldora deslizante -->
+  <header class="site-header" id="site-header">
+    <div class="nav-bar-wrap">
       <a href="#inicio" class="brand">
-        <img src="assets/logo.svg" alt="GymDesk" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-        <svg style="display:none" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <rect x="2" y="2" width="28" height="28" rx="8" stroke="currentColor" stroke-width="2.2"/>
-          <path d="M10 16h5l2-4 3 8 2-4h2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <span class="brand-icon-box">
+          <img src="assets/logo.svg" alt="GymDesk"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <svg style="display:none" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M6 16h6l2.5-6 3.5 12 2.5-6H26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </span>
         <span>GymDesk</span>
       </a>
 
-      <div class="nav-links">
+      <nav class="nav-pill-track" id="nav-pill-track" aria-label="Navegación principal">
+        <span class="nav-indicator" id="nav-indicator"></span>
+        <a href="#inicio" class="active">Inicio</a>
         <a href="#modulos">Módulos</a>
-        <a href="#nube">Nube</a>
+        <a href="#movil">Móvil</a>
         <a href="#descargas">Descargas</a>
-      </div>
+      </nav>
 
-      <div class="nav-actions">
-        <div class="theme-switcher nav-theme" role="group" aria-label="Cambiar tema de color">
-          <button class="theme-dot active" data-set-theme="carbon" title="Carbon" style="background:#E2E8F0; color:#E2E8F0"></button>
-          <button class="theme-dot" data-set-theme="emerald" title="Emerald" style="background:#00FF87; color:#00FF87"></button>
-          <button class="theme-dot" data-set-theme="amber" title="Amber" style="background:#FFEA00; color:#FFEA00"></button>
-          <button class="theme-dot" data-set-theme="ocean" title="Ocean" style="background:#00D4FF; color:#00D4FF"></button>
-          <button class="theme-dot" data-set-theme="violet" title="Violet" style="background:#A855F7; color:#A855F7"></button>
-          <button class="theme-dot" data-set-theme="crimson" title="Crimson" style="background:#FF2E4D; color:#FF2E4D"></button>
-        </div>
 
-        <a href="#descargas" class="btn btn-primary btn-sm nav-desktop-cta">Descargar</a>
 
-        <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú" aria-expanded="false">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
-          </svg>
-        </button>
-      </div>
-    </nav>
+      <div class="nav-spacer"></div>
+
+      <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
 
     <div class="mobile-drawer" id="mobile-drawer">
+      <a href="#inicio">Inicio</a>
       <a href="#modulos">Módulos</a>
-      <a href="#nube">Nube</a>
+      <a href="#movil">Móvil</a>
       <a href="#descargas">Descargas</a>
-      <a href="#descargas" class="btn btn-primary" style="text-align:center;">Descargar última versión</a>
     </div>
+
   </header>
 
   <main>
     <!-- HERO -->
     <section id="inicio" class="hero">
       <div class="container">
-        <div class="badge">
+        <div class="version-pill reveal">
           <span class="status-dot"></span>
-          <span id="version-badge">CARGANDO ÚLTIMA VERSIÓN · WINDOWS &amp; ANDROID</span>
+          <span id="version-badge">SISTEMA EN LA NUBE · WINDOWS &amp; ANDROID</span>
         </div>
 
-        <h1>Control total de tu gimnasio, en tiempo real.</h1>
-        <p class="hero-sub">
-          Recepción biométrica, punto de venta, directorio de socios y analítica ejecutiva. Funciona incluso sin internet y se sincroniza en la nube entre tu PC y tu Android.
+        <h1 class="reveal delay-1">Control total de tu gimnasio, en tiempo real.</h1>
+
+        <p class="hero-sub reveal delay-2">
+          Recepción biométrica, punto de venta, directorio de socios y analítica ejecutiva. Funciona incluso sin
+          internet y se sincroniza en la nube entre tu PC y tu Android.
         </p>
 
-        <div class="hero-ctas">
-          <a id="hero-win-btn" href="#descargas" class="btn btn-primary">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.55L10.35 4.5v7.1H3V5.55zm0 12.9l7.35 1.05v-7.1H3v6.05zm8.25 1.18L21 21v-8.6h-9.75v7.23zm0-15.26V11.6H21V3l-9.75 1.37z"/></svg>
-            Descargar para Windows
+        <div class="hero-ctas reveal delay-3">
+          <a id="hero-smart-btn" href="#descargas" class="btn btn-primary">
+            <span id="hero-smart-label">Descargar GymDesk</span>
           </a>
-          <a id="hero-and-btn" href="#descargas" class="btn btn-glass">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.46 11.46 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
-            Descargar APK Android
+          <a href="#modulos" class="btn btn-glass">
+            Explorar módulos
           </a>
         </div>
 
-        <!-- Selector interactivo visible en desktop y móvil -->
-        <div class="theme-bar" role="group" aria-label="Prueba los temas de GymDesk">
-          <span class="theme-bar-label">Prueba el tema de tu gimnasio:</span>
-          <div class="theme-switcher" style="border:none; background:transparent; padding:0;">
-            <button class="theme-dot active" data-set-theme="carbon" title="Carbon" style="background:#E2E8F0; color:#E2E8F0"></button>
-            <button class="theme-dot" data-set-theme="emerald" title="Emerald" style="background:#00FF87; color:#00FF87"></button>
-            <button class="theme-dot" data-set-theme="amber" title="Amber" style="background:#FFEA00; color:#FFEA00"></button>
-            <button class="theme-dot" data-set-theme="ocean" title="Ocean" style="background:#00D4FF; color:#00D4FF"></button>
-            <button class="theme-dot" data-set-theme="violet" title="Violet" style="background:#A855F7; color:#A855F7"></button>
-            <button class="theme-dot" data-set-theme="crimson" title="Crimson" style="background:#FF2E4D; color:#FF2E4D"></button>
-          </div>
-          <span id="theme-name" class="theme-bar-label" style="color:var(--primary); min-width:64px;">CARBON</span>
-        </div>
-
-        <!-- Visor de capturas reales de GymDesk -->
-        <div class="showcase-wrap">
+        <!-- Visor interactivo de capturas -->
+        <div class="showcase-wrap reveal delay-4">
           <div class="showcase-tabs" role="tablist">
             <button class="tab-btn active" data-screen="recepcion">Recepción</button>
             <button class="tab-btn" data-screen="miembros">Miembros</button>
@@ -997,18 +123,21 @@
             <div class="float-sub">Validación instantánea</div>
           </div>
 
-          <div class="window-frame">
+          <div class="window-frame" id="window-frame">
             <div class="window-topbar">
               <div class="window-dots"><span></span><span></span><span></span></div>
               <div id="window-label" class="window-title">GYMDESK · RECEPCIÓN EN VIVO</div>
               <div class="window-title" style="color:var(--success)">● ONLINE</div>
             </div>
             <div class="screen-stage">
-              <img id="app-screenshot" src="assets/recepcion.webp" alt="Vista previa de GymDesk" />
+              <img id="app-screenshot" src="assets/recepcion.png" alt="Vista previa de GymDesk" />
               <div id="screen-fallback" class="screen-fallback">
-                <strong style="color:var(--text); font-family:'Manrope',sans-serif;">Vista previa lista para tu captura</strong>
-                <p style="font-size:0.88rem; max-width:420px;">Sube tu captura en la carpeta del repositorio con el nombre:</p>
-                <code id="fallback-path">assets/recepcion.webp</code>
+                <strong style="color:var(--text); font-family:'Manrope',sans-serif;">Vista previa lista para tu
+                  captura</strong>
+                <p style="font-size:0.88rem; max-width:420px;">Coloca tu captura dentro de la carpeta
+                  <code>assets/</code> con el nombre:
+                </p>
+                <code id="fallback-path">assets/recepcion.png</code>
               </div>
             </div>
           </div>
@@ -1019,21 +148,26 @@
     <!-- BENTO GRID DE MÓDULOS -->
     <section id="modulos" class="section">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <span class="kicker">ARQUITECTURA MODULAR</span>
           <h2>Diseñado para la operación real de tu recepción.</h2>
-          <p class="section-desc">Cada pantalla de GymDesk está pensada para atender rápido en horas pico sin perder el control financiero.</p>
+          <p class="section-desc">Cada pantalla de GymDesk está pensada para atender rápido en horas pico sin perder el
+            control financiero.</p>
         </div>
 
         <div class="bento-grid">
           <!-- Recepción -->
-          <article class="glass-card bento-card span-7">
+          <article class="glass-card bento-card span-7 reveal">
             <div>
               <div class="bento-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04.054-.09A13.916 13.916 0 0 0 8 11a4 4 0 1 1 8 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0 0 15.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 0 0 8 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04.054-.09A13.916 13.916 0 0 0 8 11a4 4 0 1 1 8 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0 0 15.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 0 0 8 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+                </svg>
               </div>
               <h3>Recepción y Control de Acceso</h3>
-              <p>Registra entradas por huella o búsqueda manual, visualiza días restantes al instante y recibe alertas visuales cuando una membresía está vencida.</p>
+              <p>Registra entradas por huella o búsqueda manual, visualiza días restantes al instante y recibe alertas
+                visuales cuando una membresía está vencida.</p>
             </div>
             <div class="mini-panel">
               <div class="mini-row">
@@ -1048,13 +182,19 @@
           </article>
 
           <!-- Miembros -->
-          <article class="glass-card bento-card span-5">
+          <article class="glass-card bento-card span-5 reveal delay-1">
             <div>
               <div class="bento-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
               </div>
               <h3>Directorio de Miembros</h3>
-              <p>Filtra socios activos, por vencer en 7 días y vencidos. Renueva planes y gestiona acceso biométrico en segundos.</p>
+              <p>Filtra socios activos, por vencer en 7 días y vencidos. Renueva planes y gestiona acceso biométrico en
+                segundos.</p>
             </div>
             <div class="mini-panel">
               <div class="mini-row">
@@ -1069,13 +209,17 @@
           </article>
 
           <!-- Caja / POS -->
-          <article class="glass-card bento-card span-6">
+          <article class="glass-card bento-card span-6 reveal">
             <div>
               <div class="bento-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <line x1="2" y1="10" x2="22" y2="10" />
+                </svg>
               </div>
               <h3>Caja y Punto de Venta (POS)</h3>
-              <p>Cobra visitas del día, membresías, bebidas y accesorios con control de inventario, registro de gastos y corte diario por turno.</p>
+              <p>Cobra visitas del día, membresías, bebidas y accesorios con control de inventario, registro de gastos y
+                corte diario por turno.</p>
             </div>
             <div class="mini-panel">
               <div class="mini-row">
@@ -1090,13 +234,17 @@
           </article>
 
           <!-- Analítica -->
-          <article class="glass-card bento-card span-6">
+          <article class="glass-card bento-card span-6 reveal delay-1">
             <div>
               <div class="bento-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 3v18h18" />
+                  <path d="m19 9-5 5-4-4-3 3" />
+                </svg>
               </div>
               <h3>Resumen Ejecutivo y Gráficas</h3>
-              <p>Consulta utilidad neta, desglose de ingresos (membresías, productos, visitas) y horas pico de asistencia por día, mes o año.</p>
+              <p>Consulta utilidad neta, desglose de ingresos (membresías, productos, visitas) y horas pico de
+                asistencia por día, mes o año.</p>
             </div>
             <div class="mini-panel">
               <div class="mini-row">
@@ -1111,13 +259,16 @@
           </article>
 
           <!-- Nube + Offline -->
-          <article id="nube" class="glass-card bento-card span-12">
+          <article id="nube" class="glass-card bento-card span-12 reveal">
             <div>
               <div class="bento-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+                </svg>
               </div>
               <h3>Base de datos en la nube con operación sin internet</h3>
-              <p>Si falla el internet en recepción, GymDesk nunca se detiene: sigue cobrando y validando accesos localmente, y sincroniza todo automáticamente en la nube con tu teléfono Android.</p>
+              <p>Si falla el internet en recepción, GymDesk nunca se detiene: sigue cobrando y validando accesos
+                localmente, y sincroniza todo automáticamente en la nube con tu teléfono Android.</p>
             </div>
             <div class="cloud-strip">
               <div class="cloud-node">
@@ -1138,48 +289,96 @@
       </div>
     </section>
 
+    <!-- SECCIÓN APP MÓVIL -->
+    <section id="movil" class="section">
+      <div class="container">
+        <div class="mobile-showcase">
+          <div class="reveal">
+            <span class="kicker">APP NATIVA ANDROID</span>
+            <h2>Tu gimnasio en tu bolsillo, donde estés.</h2>
+            <p class="section-desc">
+              Monitorea el corte de caja en vivo, consulta asistencias del día y renueva membresías desde tu teléfono
+              Android sincronizado al instante con tu PC de recepción.
+            </p>
+            <ul class="mobile-list">
+              <li><span class="mobile-check">✓</span> Resumen financiero y caja del día en tiempo real</li>
+              <li><span class="mobile-check">✓</span> Directorio de socios, vigencias y renovaciones rápidas</li>
+              <li><span class="mobile-check">✓</span> Instalación directa vía APK sin suscripciones de tienda</li>
+            </ul>
+            <a href="#descargas" class="btn btn-primary">Ver descarga para Android</a>
+          </div>
+
+          <div class="phone-stage reveal delay-1">
+            <div class="phone-frame">
+              <div class="phone-notch"></div>
+              <div class="phone-screen">
+                <img src="assets/android.jpeg" alt="GymDesk en Android"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="screen-fallback" style="display:none;">
+                  <strong style="color:var(--text);">Captura Android</strong>
+                  <p style="font-size:0.8rem;">Guarda tu captura en:</p>
+                  <code>assets/android.jpeg</code>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- DESCARGA DIRECTA -->
     <section id="descargas" class="section">
       <div class="container">
-        <div class="section-head center">
+        <div class="section-head center reveal">
           <span class="kicker">INSTALADORES OFICIALES</span>
           <h2>Descarga directa desde el repositorio</h2>
-          <p class="section-desc">Siempre obtienes la última versión publicada con conexión segura HTTPS y sin pasos intermedios.</p>
+          <p class="section-desc">Siempre obtienes la última versión publicada con conexión segura HTTPS y sin pasos
+            intermedios.</p>
         </div>
 
         <div class="downloads-grid">
           <!-- Windows -->
-          <article id="card-windows" class="glass-card dl-card">
+          <article id="card-windows" class="glass-card dl-card reveal">
             <div>
               <div class="dl-head">
                 <div class="bento-icon" style="margin:0;">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.55L10.35 4.5v7.1H3V5.55zm0 12.9l7.35 1.05v-7.1H3v6.05zm8.25 1.18L21 21v-8.6h-9.75v7.23zm0-15.26V11.6H21V3l-9.75 1.37z"/></svg>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                      d="M3 5.55L10.35 4.5v7.1H3V5.55zm0 12.9l7.35 1.05v-7.1H3v6.05zm8.25 1.18L21 21v-8.6h-9.75v7.23zm0-15.26V11.6H21V3l-9.75 1.37z" />
+                  </svg>
                 </div>
                 <span id="win-version" class="dl-tag">ÚLTIMA VERSIÓN</span>
               </div>
               <h3>GymDesk para Windows</h3>
-              <div id="win-meta" class="dl-meta">Instalador nativo (.exe / .msi) · Windows 10/11</div>
-              <p>Ideal para la computadora de recepción. Compatible con lectores biométricos USB y operación continua.</p>
+              <div id="win-meta" class="dl-meta">Instalador nativo (.exe) · Windows 10/11</div>
+              <p>Ideal para la computadora de recepción. Compatible con lectores biométricos USB y operación continua.
+              </p>
             </div>
-            <a id="btn-windows" href="https://github.com/SportyDev/gymdesk-releases/releases/latest" class="btn btn-primary" style="width:100%;">
+            <a id="btn-windows" href="https://github.com/SportyDev/gymdesk-releases/releases/latest"
+              class="btn btn-primary" style="width:100%;">
               Descargar para Windows
             </a>
           </article>
 
           <!-- Android -->
-          <article id="card-android" class="glass-card dl-card">
+          <article id="card-android" class="glass-card dl-card reveal delay-1">
             <div>
               <div class="dl-head">
                 <div class="bento-icon" style="margin:0;">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.46 11.46 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                      d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.46 11.46 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z" />
+                  </svg>
                 </div>
                 <span id="and-version" class="dl-tag">ÚLTIMA VERSIÓN</span>
               </div>
               <h3>GymDesk para Android</h3>
               <div id="and-meta" class="dl-meta">Paquete oficial (.apk) · Android 9.0+</div>
-              <p>Supervisa ventas, renueva membresías y consulta el resumen de tu gimnasio desde tu teléfono o tablet.</p>
+              <p>Supervisa ventas, renueva membresías y consulta el resumen de tu gimnasio desde tu teléfono o tablet.
+              </p>
             </div>
-            <a id="btn-android" href="https://github.com/SportyDev/gymdesk-releases/releases/latest" class="btn btn-glass" style="width:100%;">
+            <a id="btn-android" href="https://github.com/SportyDev/gymdesk-releases/releases/latest"
+              class="btn btn-glass" style="width:100%;">
               Descargar APK Android
             </a>
           </article>
@@ -1188,12 +387,12 @@
     </section>
   </main>
 
-  <footer>
+  <footer class="site-footer">
     <div class="container footer-inner">
       <div class="brand" style="font-size:0.95rem;">
         <span>GymDesk Management System</span>
       </div>
-      <div>© <span id="year"></span> GymDesk · Desarrollado por SportyDev</div>
+      <div>© <span id="year"></span> GymDesk · Desarrollado por Andres Alexander Ramos Yerena</div>
     </div>
   </footer>
 
@@ -1202,224 +401,23 @@
     <span id="toast-msg">Iniciando descarga automática...</span>
   </div>
 
-  <script>
-    /* =========================================
-       CONFIGURACIÓN PRINCIPAL
-    ========================================= */
-    const REPO = 'SportyDev/gymdesk-releases';
-    // true = descarga automática al abrir la página
-    // false = solo descarga automática si entras con ?auto=1
-    const DESCARGA_AUTOMATICA = false;
+  <!-- Dock flotante de temas -->
+  <div class="theme-dock" role="group" aria-label="Cambiar tema de color">
+    <span class="theme-dock-label">Tema</span>
+    <button class="theme-dot active" data-set-theme="carbon" title="Carbon"
+      style="background:#E2E8F0; color:#E2E8F0"></button>
+    <button class="theme-dot" data-set-theme="emerald" title="Emerald"
+      style="background:#00FF87; color:#00FF87"></button>
+    <button class="theme-dot" data-set-theme="amber" title="Amber" style="background:#FFEA00; color:#FFEA00"></button>
+    <button class="theme-dot" data-set-theme="ocean" title="Ocean" style="background:#00D4FF; color:#00D4FF"></button>
+    <button class="theme-dot" data-set-theme="violet" title="Violet" style="background:#A855F7; color:#A855F7"></button>
+    <button class="theme-dot" data-set-theme="crimson" title="Crimson"
+      style="background:#FF2E4D; color:#FF2E4D"></button>
+  </div>
 
-    document.getElementById('year').textContent = new Date().getFullYear();
-
-    /* =========================================
-       MENÚ MÓVIL
-    ========================================= */
-    const menuToggle = document.getElementById('menu-toggle');
-    const mobileDrawer = document.getElementById('mobile-drawer');
-    menuToggle.addEventListener('click', () => {
-      const open = mobileDrawer.classList.toggle('open');
-      menuToggle.setAttribute('aria-expanded', open);
-    });
-    mobileDrawer.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => mobileDrawer.classList.remove('open'));
-    });
-
-    /* =========================================
-       SELECTOR DE TEMAS EN VIVO
-    ========================================= */
-    const themeDots = document.querySelectorAll('[data-set-theme]');
-    const themeNameEl = document.getElementById('theme-name');
-
-    function applyTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      themeNameEl.textContent = theme.toUpperCase();
-      themeDots.forEach(dot => {
-        dot.classList.toggle('active', dot.dataset.setTheme === theme);
-      });
-    }
-
-    themeDots.forEach(dot => {
-      dot.addEventListener('click', () => applyTheme(dot.dataset.setTheme));
-    });
-
-    /* =========================================
-       VISOR DE CAPTURAS REALES (TABS)
-    ========================================= */
-    const screens = {
-      recepcion: { src: 'assets/recepcion.webp', title: 'GYMDESK · RECEPCIÓN EN VIVO' },
-      miembros:  { src: 'assets/miembros.webp',  title: 'GYMDESK · DIRECTORIO DE MIEMBROS' },
-      pos:       { src: 'assets/pos.webp',       title: 'GYMDESK · CAJA Y PUNTO DE VENTA' },
-      admin:     { src: 'assets/admin.webp',     title: 'GYMDESK · RESUMEN EJECUTIVO Y ANALÍTICA' }
-    };
-
-    const imgEl = document.getElementById('app-screenshot');
-    const fallbackEl = document.getElementById('screen-fallback');
-    const fallbackPathEl = document.getElementById('fallback-path');
-    const windowLabelEl = document.getElementById('window-label');
-
-    function loadScreen(key) {
-      const item = screens[key];
-      windowLabelEl.textContent = item.title;
-      fallbackPathEl.textContent = item.src;
-      imgEl.style.opacity = '0.35';
-      imgEl.style.display = 'block';
-      fallbackEl.style.display = 'none';
-      imgEl.src = item.src;
-    }
-
-    imgEl.addEventListener('load', () => {
-      imgEl.style.opacity = '1';
-      fallbackEl.style.display = 'none';
-    });
-
-    imgEl.addEventListener('error', () => {
-      imgEl.style.display = 'none';
-      fallbackEl.style.display = 'flex';
-    });
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        loadScreen(btn.dataset.screen);
-      });
-    });
-
-    /* =========================================
-       FLASHLIGHT HOVER EN TARJETAS
-    ========================================= */
-    document.querySelectorAll('.glass-card').forEach(card => {
-      card.addEventListener('mousemove', e => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
-      });
-    });
-
-    /* =========================================
-       PARTÍCULAS ATMOSFÉRICAS LIGERAS
-    ========================================= */
-    const canvas = document.getElementById('particles-canvas');
-    const ctx = canvas.getContext('2d');
-    let particles = [];
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-
-    for (let i = 0; i < 42; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.random() * 1.6 + 0.4,
-        vy: Math.random() * 0.35 + 0.12,
-        vx: (Math.random() - 0.5) * 0.18,
-        a: Math.random() * 0.45 + 0.15
-      });
-    }
-
-    function animateParticles() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const glow = getComputedStyle(document.documentElement).getPropertyValue('--glow-rgb').trim() || '255,255,255';
-      for (const p of particles) {
-        p.y += p.vy;
-        p.x += p.vx;
-        if (p.y > canvas.height) { p.y = -5; p.x = Math.random() * canvas.width; }
-        if (p.x < 0) p.x = canvas.width;
-        if (p.x > canvas.width) p.x = 0;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${glow}, ${p.a})`;
-        ctx.fill();
-      }
-      requestAnimationFrame(animateParticles);
-    }
-    animateParticles();
-
-    /* =========================================
-       CONEXIÓN CON GITHUB RELEASES + AUTO-DOWNLOAD
-    ========================================= */
-    const ua = navigator.userAgent.toLowerCase();
-    const isAndroid = ua.includes('android');
-    const isWindows = ua.includes('windows');
-
-    const cardWin = document.getElementById('card-windows');
-    const cardAnd = document.getElementById('card-android');
-    const btnWin = document.getElementById('btn-windows');
-    const btnAnd = document.getElementById('btn-android');
-    const heroWin = document.getElementById('hero-win-btn');
-    const heroAnd = document.getElementById('hero-and-btn');
-
-    if (isAndroid) {
-      cardAnd.classList.add('recommended');
-      btnAnd.className = 'btn btn-primary';
-      btnWin.className = 'btn btn-glass';
-      heroAnd.className = 'btn btn-primary';
-      heroWin.className = 'btn btn-glass';
-    } else {
-      cardWin.classList.add('recommended');
-    }
-
-    function formatMB(bytes) {
-      return bytes ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : '';
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = msg;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 5000);
-    }
-
-    async function loadLatestRelease() {
-      try {
-        const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        const tag = data.tag_name || 'Última versión';
-
-        document.getElementById('version-badge').textContent = `ÚLTIMA VERSIÓN ${tag} · WINDOWS & ANDROID`;
-        document.getElementById('win-version').textContent = tag;
-        document.getElementById('and-version').textContent = tag;
-
-        const assets = data.assets || [];
-        const winAsset = assets.find(a => /\.(exe|msi)$/i.test(a.name)) || assets.find(a => /win.*\.zip$/i.test(a.name));
-        const andAsset = assets.find(a => /\.apk$/i.test(a.name));
-
-        if (winAsset) {
-          btnWin.href = winAsset.browser_download_url;
-          heroWin.href = winAsset.browser_download_url;
-          document.getElementById('win-meta').textContent = `${winAsset.name} · ${formatMB(winAsset.size)}`;
-        }
-        if (andAsset) {
-          btnAnd.href = andAsset.browser_download_url;
-          heroAnd.href = andAsset.browser_download_url;
-          document.getElementById('and-meta').textContent = `${andAsset.name} · ${formatMB(andAsset.size)}`;
-        }
-
-        const params = new URLSearchParams(window.location.search);
-        const shouldAuto = DESCARGA_AUTOMATICA || params.get('auto') === '1';
-
-        if (shouldAuto) {
-          if (isAndroid && andAsset) {
-            showToast(`Iniciando descarga de GymDesk ${tag} (Android)...`);
-            setTimeout(() => { window.location.href = andAsset.browser_download_url; }, 1200);
-          } else if (isWindows && winAsset) {
-            showToast(`Iniciando descarga de GymDesk ${tag} (Windows)...`);
-            setTimeout(() => { window.location.href = winAsset.browser_download_url; }, 1200);
-          }
-        }
-      } catch (e) {
-        document.getElementById('version-badge').textContent = 'SISTEMA EN LA NUBE · WINDOWS & ANDROID';
-      }
-    }
-
-    loadLatestRelease();
-  </script>
+  <script src="js/theme.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/releases.js"></script>
 </body>
+
 </html>

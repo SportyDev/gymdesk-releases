@@ -1,0 +1,81 @@
+:root,
+[data-theme="carbon"] {
+    --canvas: #090B10;
+    --surface: #101521;
+    --glass: rgba(16, 21, 34, 0.72);
+    --glass-strong: rgba(13, 17, 28, 0.88);
+    --border-top: rgba(255, 255, 255, 0.24);
+    --border-bottom: rgba(255, 255, 255, 0.08);
+    --outline: #283449;
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+    --primary: #FFFFFF;
+    --on-primary: #070A12;
+    --secondary: #CBD5E1;
+    --orb-1: rgba(226, 232, 240, 0.22);
+    --orb-2: rgba(148, 163, 184, 0.26);
+    --orb-3: rgba(255, 255, 255, 0.12);
+    --glow-rgb: 255, 255, 255;
+    --success: #10B981;
+    --danger: #EF4444;
+}
+
+[data-theme="emerald"] {
+    --canvas: #060911;
+    --border-top: rgba(0, 255, 135, 0.28);
+    --primary: #00FF87;
+    --on-primary: #070A12;
+    --secondary: #00E5FF;
+    --orb-1: rgba(0, 255, 135, 0.30);
+    --orb-2: rgba(0, 229, 255, 0.24);
+    --orb-3: rgba(0, 255, 135, 0.14);
+    --glow-rgb: 0, 255, 135;
+}
+
+[data-theme="amber"] {
+    --canvas: #060911;
+    --border-top: rgba(255, 234, 0, 0.28);
+    --primary: #FFEA00;
+    --on-primary: #070A12;
+    --secondary: #FDE047;
+    --orb-1: rgba(255, 234, 0, 0.26);
+    --orb-2: rgba(253, 224, 71, 0.20);
+    --orb-3: rgba(255, 234, 0, 0.12);
+    --glow-rgb: 255, 234, 0;
+}
+
+[data-theme="ocean"] {
+    --canvas: #060911;
+    --border-top: rgba(0, 212, 255, 0.28);
+    --primary: #00D4FF;
+    --on-primary: #070A12;
+    --secondary: #2563EB;
+    --orb-1: rgba(0, 212, 255, 0.30);
+    --orb-2: rgba(37, 99, 235, 0.30);
+    --orb-3: rgba(0, 212, 255, 0.14);
+    --glow-rgb: 0, 212, 255;
+}
+
+[data-theme="violet"] {
+    --canvas: #060911;
+    --border-top: rgba(168, 85, 247, 0.30);
+    --primary: #A855F7;
+    --on-primary: #FFFFFF;
+    --secondary: #EC4899;
+    --orb-1: rgba(168, 85, 247, 0.32);
+    --orb-2: rgba(236, 72, 153, 0.26);
+    --orb-3: rgba(168, 85, 247, 0.16);
+    --glow-rgb: 168, 85, 247;
+}
+
+[data-theme="crimson"] {
+    --canvas: #060911;
+    --border-top: rgba(255, 46, 77, 0.30);
+    --primary: #FF2E4D;
+    --on-primary: #FFFFFF;
+    --secondary: #FF6B35;
+    --orb-1: rgba(255, 46, 77, 0.32);
+    --orb-2: rgba(255, 107, 53, 0.24);
+    --orb-3: rgba(255, 46, 77, 0.14);
+    --glow-rgb: 255, 46, 77;
+}
